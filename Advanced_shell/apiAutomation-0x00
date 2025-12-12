@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# URL of Pikachu data
+URL="https://pokeapi.co/api/v2/pokemon/pikachu"
+
+# Fetch data and save it to data.json
+curl -s -o data.json "$URL"
+
+# Check if curl command succeeded
+if [ $? -ne 0 ]; then
+    echo "$(date): Failed to fetch data for Pikachu" >> errors.txt
+    exit 1
+fi
+
+echo "Pikachu data saved to data.json ✔"

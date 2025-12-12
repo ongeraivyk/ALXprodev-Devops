@@ -1,0 +1,37 @@
+#!/bin/bash
+
+POKEMON_LIST=("bulbasaur" "ivysaur" "venusaur" "charmander" "charmeleon")
+mkdir -p pokemon_data
+
+fetch_pokemon() {
+    local pokemon="$1"
+    local url="https://pokeapi.co/api/v2/pokemon/$pokemon"
+
+    RESPONSE=$(curl -s -w "%{http_code}" "$url")
+    STATUS_CODE="${RESPONSE: -3}"
+    BODY="${RESPONSE::-3}"
+
+    if [ "$STATUS_CODE" -eq 200 ]; then
+        echo "$BODY" > "pokemon_data/${pokemon}.json"
+        echo "✔ $pokemon fetched successfully"
+    else
+        echo "❌ $pokemon failed (HTTP $STATUS_CODE)" >> parallel_errors.txt
+    fi
+}
+
+echo "Fetching Pokémon data in parallel..."
+echo "-------------------------------------"
+
+# Start all fetches in the background
+for pokemon in "${POKEMON_LIST[@]}"; do
+    echo "Starting fetch for: $pokemon"
+    fetch_pokemon "$pokemon" &
+done
+
+# Wait for all background processes to complete
+wait
+
+echo "-------------------------------------"
+echo "All parallel processes complete!"
+echo "Check 'pokemon_data/' folder for files."
+echo "If any failures occurred, see 'parallel_errors.txt'."

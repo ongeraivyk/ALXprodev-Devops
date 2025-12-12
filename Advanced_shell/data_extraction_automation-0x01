@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# Extract values using jq
+NAME=$(jq -r '.name' data.json)
+HEIGHT=$(jq -r '.height' data.json)
+WEIGHT=$(jq -r '.weight' data.json)
+TYPE=$(jq -r '.types[0].type.name' data.json)
+
+# Convert height (dm → m) and weight (hg → kg)
+HEIGHT_M=$(echo "$HEIGHT / 10" | bc -l)
+WEIGHT_KG=$(echo "$WEIGHT / 10" | bc -l)
+
+# Capitalize Pokémon type
+TYPE_CAP=$(echo "$TYPE" | sed 's/.*/\u&/')
+
+# Format the output
+echo "${NAME^} is of type $TYPE_CAP, weighs ${WEIGHT_KG}kg, and is ${HEIGHT_M}m tall."

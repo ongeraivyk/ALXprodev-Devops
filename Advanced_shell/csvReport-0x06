@@ -1,0 +1,19 @@
+#!/bin/bash
+
+OUTPUT_FILE="pokemon_report.csv"
+DATA_DIR="pokemon_data"
+
+# Overwrite old report and write header
+echo "name,height,weight,base_experience" > "$OUTPUT_FILE"
+
+# Loop through JSON files
+for file in "$DATA_DIR"/*.json; do
+    name=$(jq -r '.name' "$file")
+    height=$(jq -r '.height' "$file")
+    weight=$(jq -r '.weight' "$file")
+    base_exp=$(jq -r '.base_experience' "$file")
+
+    echo "$name,$height,$weight,$base_exp" >> "$OUTPUT_FILE"
+done
+
+echo "CSV report generated successfully → $OUTPUT_FILE"
